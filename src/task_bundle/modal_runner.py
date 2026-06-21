@@ -325,7 +325,7 @@ def run_validate(
 def run_solve(
     bundle_path: Path,
     solver_name: str = "stub",
-    model: str = "claude-sonnet-4-6",
+    model: str = "",
     max_tokens: int = 16000,
     timeout: int = 300,
     output_dir: Optional[Path] = None,
@@ -418,6 +418,9 @@ def run_solve(
         "solver_usage": usage,
         "duration_secs": round(elapsed, 2),
     }
+
+    status = "completed" if resolved else "failed"
+    db.update_run_status(run_id, status)
 
     out_dir = output_dir or bundle.results_dir
     out_dir.mkdir(parents=True, exist_ok=True)
