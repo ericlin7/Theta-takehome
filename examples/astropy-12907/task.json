@@ -1,0 +1,7 @@
+{
+  "docker_id": "swebench/sweb.eval.x86_64.astropy_1776_astropy-12907",
+  "repo": "https://github.com/astropy/astropy.git",
+  "base_commit": "d16bfe05a744909de4b27f5875fe0d4ed41ce607",
+  "eval_script": "#!/bin/bash\nset -eo pipefail\nsource /opt/miniconda3/etc/profile.d/conda.sh\nconda activate testbed\ncd /testbed\npython -m pytest \"$@\" -xvs\n",
+  "parse_script": "import json, sys\nwith open('/workspace/stdout.log') as f:\n    stdout = f.read()\nwith open('/workspace/test_names.json') as f:\n    test_names = json.load(f)\nresults = []\nfor t in test_names:\n    short = t.split('::')[-1] if '::' in t else t\n    passed = f'{t} PASSED' in stdout or f'{short} PASSED' in stdout\n    results.append({'name': t, 'passed': passed})\nprint(json.dumps(results))\n"
+}

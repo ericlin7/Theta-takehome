@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "task-bundle"
+version = "0.1.0"
+description = "CLI tool for managing LLM coding benchmark tasks"
+requires-python = ">=3.12"
+dependencies = [
+    "click>=8.1",
+    "pydantic>=2.0",
+    "modal>=0.73",
+    "supabase>=2.0",
+    "python-dotenv>=1.0",
+]
+
+[project.scripts]
+task = "task_bundle.cli:cli"
+
+[tool.setuptools.packages.find]
+where = ["src"]
