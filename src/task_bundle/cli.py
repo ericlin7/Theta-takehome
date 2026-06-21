@@ -6,7 +6,7 @@ import click
 
 from task_bundle.bundle import Bundle
 from task_bundle.db import Database
-from task_bundle.modal_runner import run_init, run_validate
+from task_bundle.modal_runner import run_init, run_solve, run_validate
 
 
 @click.group()
@@ -46,14 +46,13 @@ def validate(bundle_path, timeout, check_patch):
 
 @cli.command()
 @click.argument("bundle_path", type=click.Path(exists=True))
-@click.option("--solver", default="stub", help="Solver to use: stub, patch, anthropic")
-@click.option("--model", default="claude-sonnet-4-6", help="Model ID (for anthropic solver)")
-@click.option("--max-tokens", default=16000, help="Max tokens (for anthropic solver)")
+@click.option("--solver", default="stub", help="Solver to use: stub, patch, openrouter")
+@click.option("--model", default="deepseek/deepseek-v4-flash", help="Model ID (for openrouter solver)")
+@click.option("--max-tokens", default=16000, help="Max tokens (for openrouter solver)")
 @click.option("--timeout", default=300, help="Per-test timeout in seconds")
 @click.option("--output", "output_dir", type=click.Path(), default=None, help="Output directory for results")
 def run(bundle_path, solver, model, max_tokens, timeout, output_dir):
     """Run a solver against the task and evaluate the solution."""
-    from task_bundle.modal_runner import run_solve
     try:
         run_solve(
             bundle_path=Path(bundle_path),

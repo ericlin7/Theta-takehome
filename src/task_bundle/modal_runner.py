@@ -12,6 +12,7 @@ import modal
 from task_bundle.bundle import Bundle, BundleError
 from task_bundle.db import Database
 from task_bundle.models import CategoryResults, TestResult
+from task_bundle.solver import get_solver
 
 APP_NAME = "task-bundle"
 
@@ -37,11 +38,7 @@ def apply_diff(sandbox: modal.Sandbox, diff_content: str, label: str, repo_dir: 
     stderr = "".join(proc.stderr)
     proc.wait()
     if proc.returncode != 0:
-        proc = sandbox.exec("bash", "-c", f"cd {repo_dir} && patch --batch --fuzz=5 -p1 -i {diff_path}")
-        stderr = "".join(proc.stderr)
-        proc.wait()
-        if proc.returncode != 0:
-            print(f"  apply stderr: {stderr[:300]}")
+        print(f"  apply stderr: {stderr[:300]}")
     return proc.returncode == 0
 
 
@@ -333,8 +330,6 @@ def run_solve(
     timeout: int = 300,
     output_dir: Optional[Path] = None,
 ) -> str:
-    from task_bundle.solver import get_solver
-
     run_id = str(uuid.uuid4())[:8]
     db = Database()
     bundle = Bundle(bundle_path)
@@ -368,13 +363,9 @@ def run_solve(
 
     try:
         description = bundle.get_description()
-        proc = sandbox.exec("bash", "-c", f"cd {repo_dir} && find . -type f -not -path './.git/*' | head -200")
-        repo_context = "".join(proc.stdout)
-        "".join(proc.stderr)
-        proc.wait()
 
         print("Running solver...")
-        patch_content, usage = solver.solve(description, repo_context)
+        patch_content, usage = solver.solve(description)
 
         print("Applying solver patch...")
         patch_applied = apply_diff(sandbox, patch_content, "solver_patch", repo_dir)

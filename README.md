@@ -19,6 +19,17 @@ my-task/
 
 The CLI spins up a Modal sandbox from the Docker image (which has the repo + all dependencies pre-installed), applies the test patch, and runs the tests. No local Docker needed.
 
+```mermaid
+flowchart LR
+    Bundle[Bundle] -->|description| Solver[Solver]
+    Solver -->|API call| OR[OpenRouter]
+    OR -->|patch diff| Solver
+    Bundle -->|test patch + scripts| Sandbox[Modal Sandbox]
+    Solver -->|solver patch| Sandbox
+    Sandbox -->|run tests| Results[Pass / Fail]
+    Results -->|store| DB[(Supabase)]
+```
+
 ## Setup
 
 ### Prerequisites
@@ -40,7 +51,7 @@ Create a `.env` file:
 ```
 SUPABASE_URL=https://your-project.supabase.co
 SUPABASE_KEY=your-service-role-key
-ANTHROPIC_API_KEY=sk-ant-...
+OPENROUTER_API_KEY=sk-or-...
 ```
 
 ### Database
@@ -81,15 +92,15 @@ Runs a solver against the task, applies its patch, then runs both test suites. T
 # Stub solver — uses golden patch.diff (no API keys needed)
 python -m task_bundle run examples/astropy-12907 --solver stub
 
-# Anthropic solver — calls Claude API
-python -m task_bundle run examples/astropy-12907 --solver anthropic --model claude-sonnet-4-6
+# OpenRouter solver — calls any model via OpenRouter
+python -m task_bundle run examples/astropy-12907 --solver openrouter --model deepseek/deepseek-v4-flash
 ```
 
 The solver layer is provider-agnostic. Implement the `Solver` interface in `solver.py` to add new providers. Available solvers:
 
 - `stub` — returns the golden `patch.diff` (default, for testing the pipeline)
 - `patch` — returns a specified patch file
-- `anthropic` — calls the Claude API
+- `openrouter` — calls any model via [OpenRouter](https://openrouter.ai)
 
 Produces `results/evaluation_<run_id>.json`.
 
